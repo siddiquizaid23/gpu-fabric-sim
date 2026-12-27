@@ -1,6 +1,6 @@
 #undef NDEBUG
 #include <cassert>
-#include "Traffic.hpp"
+#include "traffic.hpp"
 
 int main() {
     Fabric f = makeClos(4, 4, 4);

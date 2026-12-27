@@ -1,5 +1,6 @@
 #include <iostream>
-#include "Traffic.hpp"
+#include "traffic.hpp"
+#include "routing.hpp"
 
 int main() {
     Fabric f = makeClos(4, 4, 4);
@@ -9,4 +10,8 @@ int main() {
               << "\nDirected links: " << f.links.size() << '\n';
     auto flows = ringAllReduce(ringOrder(f, 4), 16 * 1024 * 1024);
     std::cout << "Flows: " << flows.size() << "\n";
+    for (uint64_t seed = 1; seed <= 5; ++seed) {
+    double time_us = runAllreduce(f, flows, seed) / 1000.0;
+    std::cout << "seed " << seed << ": " << time_us << " us\n";
+}
 }

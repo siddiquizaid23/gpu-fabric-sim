@@ -1,4 +1,4 @@
-#include "Fabric.hpp"
+#include "fabric.hpp"
 int Fabric::addNode(NodeType type){
     int id = static_cast<int>(nodes.size());
     nodes.push_back({id,type,{}});

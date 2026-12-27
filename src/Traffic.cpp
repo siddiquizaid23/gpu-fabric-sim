@@ -1,4 +1,4 @@
-#include "Traffic.hpp"
+#include "traffic.hpp"
 #include <stdexcept>
 std::vector<int> ringOrder(const Fabric& f, int leaves){
     std::vector<int> gpus,ring;
@@ -7,7 +7,7 @@ std::vector<int> ringOrder(const Fabric& f, int leaves){
     int perLeaf = static_cast<int>(gpus.size())/leaves;
     for(int g = 0 ;g <perLeaf;++g)
     for(int l =0;l<leaves;++l)
-    ring.push_back(gpus[1 * perLeaf + g]);
+    ring.push_back(gpus[l * perLeaf + g]);
     return ring;
 
 }
