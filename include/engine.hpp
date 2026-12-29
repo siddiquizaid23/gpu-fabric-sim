@@ -19,15 +19,21 @@ struct Event
         return time != o.time ? time > o.time : seq > o.seq;
     }
 };
+const uint64_t kWindowNs = 50000;
+struct LinkStats{
+    uint64_t bytes = 0 ,peakQueue = 0,overflows = 0;
+    std::vector<uint64_t> windowBytes;
+};
 class Engine {
-    public:
-    explicit Engine(const Fabric& f) : fabric(f), freeAt(f.links.size(),0){}
-    void inject(uint64_t time,Packet p);
-    std::vector<uint64_t> run();
-    private:
-    const Fabric& fabric;
-    std::vector<uint64_t> freeAt;
-    std::priority_queue<Event, std::vector<Event>,std::greater<Event>> events;
-    uint64_t nextSequence = 0;
+  public:
+  explicit Engine(const Fabric& f) : fabric(f), stats(f.links.size()),freeAt(f.links.size(),0){}
+  std::vector<LinkStats> stats;
+  void inject(uint64_t time , Packet p);
+  std::vector<uint64_t> run();
 
-};  
+  private:
+  const Fabric& fabric;
+  std::vector<uint64_t> freeAt;
+  std::priority_queue<Event, std::vector<Event>,std::greater<Event>> events;
+  uint64_t nextSequence = 0 ;  
+};

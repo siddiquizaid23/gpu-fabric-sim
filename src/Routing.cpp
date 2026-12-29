@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include "engine.hpp"
 
+
 namespace {
 uint64_t mix(uint64_t x) { // splitmix64: same result on every machine
     x += 0x9e3779b97f4a7c15ULL;
@@ -33,7 +34,7 @@ std::vector<int> ecmpPath(const Fabric& fab, const Flow& f,uint64_t seed){
 
      
 }
-uint64_t runAllreduce(const Fabric& fab, const std::vector<Flow>& flows,uint64_t seed){
+uint64_t runAllreduce(const Fabric& fab, const std::vector<Flow>& flows,uint64_t seed,std::vector<LinkStats>* stats){
     const uint64_t mtu = 4096;
     Engine engine(fab);
 
@@ -50,6 +51,7 @@ uint64_t runAllreduce(const Fabric& fab, const std::vector<Flow>& flows,uint64_t
         }
         for(uint64_t t: engine.run()) now = std::max(now,t);
     }
+    if(stats) *stats = engine.stats;
     return now;
 }
 
