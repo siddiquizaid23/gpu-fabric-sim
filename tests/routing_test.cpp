@@ -12,5 +12,11 @@ int main() {
         for (size_t h = 1; h < p.size(); ++h)
             assert(f.links[p[h - 1]].destination == f.links[p[h]].source);
     }
+    AdaptiveRouter adaptive;
+        std::vector<LinkStats> a;
+        assert(runAllreduce(f,flows,adaptive,&a)< runAllreduce(f,flows,3));
+        for(const Link& l : f.links)
+        if( f.nodes[l.source].type != NodeType::Gpu) 
+        assert(a[l.id].timesCongested == 0);
     assert(runAllreduce(f, flows, 1) == runAllreduce(f, flows, 1));
 }

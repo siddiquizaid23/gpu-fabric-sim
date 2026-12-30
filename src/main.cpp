@@ -19,6 +19,8 @@ int main(int argc, char** argv) {
     std::cout << "seed " << seed << ": " << ns / 1000.0 << " us\n";
 
     // which flows share a leaf-to-spine link (same paths in every step)
+    AdaptiveRouter adaptive;
+    std::cout <<"adaptive: " << runAllreduce(f,flows,adaptive) / 1000.0 << "us\n";
     std::map<int, std::vector<Flow>> uplinks;
     for (const Flow& x : flows)
         if (x.step == 0) uplinks[ecmpPath(f, x, seed)[1]].push_back(x);
@@ -27,7 +29,7 @@ int main(int argc, char** argv) {
         const Link& l = f.links[id];
         std::cout << name(f, l.source) << " -> " << name(f, l.destination)
                   << " peak queue " << stats[id].peakQueue / 1024 << " KB, overflows "
-                  << stats[id].overflows << ", flows:";
+                  << stats[id].timesCongested << ", flows:";
         for (const Flow& x : shared)
             std::cout << ' ' << name(f, x.source) << "->" << name(f, x.destination);
         std::cout << '\n';

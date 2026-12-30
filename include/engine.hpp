@@ -21,7 +21,7 @@ struct Event
 };
 const uint64_t kWindowNs = 50000;
 struct LinkStats{
-    uint64_t bytes = 0 ,peakQueue = 0,overflows = 0;
+    uint64_t bytes = 0 ,peakQueue = 0,timesCongested= 0;
     std::vector<uint64_t> windowBytes;
 };
 class Engine {
