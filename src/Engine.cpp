@@ -17,6 +17,8 @@ std::vector<uint64_t> Engine::run()
         if (p.hop == p.path.size())
         {
             delivered.push_back(e.time);
+            if(flowDone.size() <= p.flow) flowDone.resize(p.flow +1,0);
+            flowDone[p.flow] = e.time;
             continue;
         }
         const Link &link = fabric.links[p.path[p.hop++]];

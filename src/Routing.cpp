@@ -56,7 +56,7 @@ std::vector<int> AdaptiveRouter::path(const Fabric& fab, const Flow& f) {
 }
 
 uint64_t runAllreduce(const Fabric& fab, const std::vector<Flow>& flows, Router& router,
-                      std::vector<LinkStats>* stats) {
+                      std::vector<LinkStats>* stats,std::vector<uint64_t>* fct) {
     const uint64_t mtu = 4096;
     Engine engine(fab);
     uint64_t now = 0;
@@ -64,12 +64,15 @@ uint64_t runAllreduce(const Fabric& fab, const std::vector<Flow>& flows, Router&
     while (i < flows.size()) {
         int step = flows[i].step;
         router.newStep();
+        size_t first = i;
+        uint64_t start = now;
         for (; i < flows.size() && flows[i].step == step; ++i) {
             auto path = router.path(fab, flows[i]);
             for (uint64_t sent = 0; sent < flows[i].bytes; sent += mtu)
-                engine.inject(now, {std::min(mtu, flows[i].bytes - sent), path});
+                engine.inject(now, {std::min(mtu, flows[i].bytes - sent), path,0,i});
         }
         for (uint64_t t : engine.run()) now = std::max(now, t); // barrier
+        if(fct) for(size_t k =  first; k < i;++k) fct ->push_back(engine.flowDone[k] - start);
     }
     if (stats) *stats = engine.stats;
     return now;

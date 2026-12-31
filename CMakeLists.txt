@@ -25,3 +25,6 @@ add_test(NAME engine COMMAND engine_test)
 add_executable(routing_test tests/routing_test.cpp)
 target_link_libraries(routing_test fabric)
 add_test(NAME routing COMMAND routing_test)
+
+add_executable(bench src/Bench.cpp)
+target_link_libraries(bench fabric)

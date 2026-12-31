@@ -24,7 +24,7 @@ struct AdaptiveRouter : Router{
     std::vector<int> path(const Fabric& fab, const Flow& f) override;
 };
 uint64_t runAllreduce(const Fabric& fab,const std::vector<Flow>& flows,Router& router,
-std::vector<LinkStats>* stats = nullptr);
+std::vector<LinkStats>* stats = nullptr,std::vector<uint64_t>* fct = nullptr);
 
 uint64_t runAllreduce(const Fabric& fab , const std::vector<Flow>& flows,uint64_t seed,
 std::vector<LinkStats>* stats = nullptr);

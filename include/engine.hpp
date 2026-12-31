@@ -10,6 +10,7 @@ struct Packet
     uint64_t bytes;
     std::vector<int> path;
     size_t hop =0;
+        size_t flow = 0;    
 };
 struct Event
 {
@@ -28,6 +29,7 @@ class Engine {
   public:
   explicit Engine(const Fabric& f) : fabric(f), stats(f.links.size()),freeAt(f.links.size(),0){}
   std::vector<LinkStats> stats;
+  std::vector<uint64_t> flowDone;
   void inject(uint64_t time , Packet p);
   std::vector<uint64_t> run();
 

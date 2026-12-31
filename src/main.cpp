@@ -8,19 +8,27 @@ std::string name(const Fabric& f, int id) {
     const char* kind[] = {"gpu", "leaf", "spine"};
     return kind[static_cast<int>(f.nodes[id].type)] + std::to_string(id);
 }
+void writeCsv(const Fabric& f, const std::vector<LinkStats>& stats, const char* file) {
+    std::ofstream csv(file);
+    csv << "time_us,src,dst,utilization\n";
+    for (const Link& l : f.links)
+        for (size_t w = 0; w < stats[l.id].windowBytes.size(); ++w)
+            csv << w * kWindowNs / 1000 << ',' << name(f, l.source) << ',' << name(f, l.destination) << ','
+                << stats[l.id].windowBytes[w] * 8 / (l.gbps * kWindowNs) << '\n';
+}
 
 int main(int argc, char** argv) {
     uint64_t seed = argc > 1 ? std::stoull(argv[1]) : 1;
     Fabric f = makeClos(4, 4, 4);
     auto flows = ringAllReduce(ringOrder(f, 4), 16 * 1024 * 1024);
 
-    std::vector<LinkStats> stats;
+    std::vector<LinkStats> stats, adaptiveStats;
     uint64_t ns = runAllreduce(f, flows, seed, &stats);
     std::cout << "seed " << seed << ": " << ns / 1000.0 << " us\n";
 
     // which flows share a leaf-to-spine link (same paths in every step)
-    AdaptiveRouter adaptive;
-    std::cout <<"adaptive: " << runAllreduce(f,flows,adaptive) / 1000.0 << "us\n";
+   AdaptiveRouter adaptive;
+std::cout << "adaptive: "<< runAllreduce(f, flows, adaptive, &adaptiveStats) / 1000.0   << " us\n";
     std::map<int, std::vector<Flow>> uplinks;
     for (const Flow& x : flows)
         if (x.step == 0) uplinks[ecmpPath(f, x, seed)[1]].push_back(x);
@@ -35,10 +43,6 @@ int main(int argc, char** argv) {
         std::cout << '\n';
     }
 
-    std::ofstream csv("links.csv");
-    csv << "time_us,src,dst,utilization\n";
-    for (const Link& l : f.links)
-        for (size_t w = 0; w < stats[l.id].windowBytes.size(); ++w)
-            csv << w * kWindowNs / 1000 << ',' << name(f, l.source) << ',' << name(f, l.destination) << ','
-                << stats[l.id].windowBytes[w] * 8 / (l.gbps * kWindowNs) << '\n';
+        writeCsv(f, stats, "ecmp.csv");
+     writeCsv(f, adaptiveStats, "adaptive.csv");
 }
