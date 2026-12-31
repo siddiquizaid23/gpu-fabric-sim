@@ -27,7 +27,7 @@ struct LinkStats{
 };
 class Engine {
   public:
-  explicit Engine(const Fabric& f) : fabric(f), stats(f.links.size()),freeAt(f.links.size(),0){}
+  explicit Engine(const Fabric& f) : fabric(f), freeAt(f.links.size(), 0) { stats.resize(f.links.size()); }
   std::vector<LinkStats> stats;
   std::vector<uint64_t> flowDone;
   void inject(uint64_t time , Packet p);
